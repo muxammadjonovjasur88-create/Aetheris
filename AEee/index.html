@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AETHERIS — AI Wearable Companion</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #060810;
+  --bg2: #0c1020;
+  --card: #0f1628;
+  --card2: #131d35;
+  --accent: #00e5b0;
+  --accent2: #0066ff;
+  --purple: #8b5cf6;
+  --gold: #f59e0b;
+  --red: #ef4444;
+  --green: #10b981;
+  --white: #f8fafc;
+  --light: #94a3b8;
+  --muted: #475569;
+  --border: rgba(255,255,255,0.07);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.1s;
+}
+.cursor-ring {
+  width: 32px; height: 32px;
+  border: 1px solid rgba(0,229,176,0.4);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transition: all 0.15s ease;
+}
+
+/* NOISE TEXTURE */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 60px;
+  background: rgba(6,8,16,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--white);
+  letter-spacing: 2px;
+}
+.nav-logo span { color: var(--accent); }
+
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--light);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--accent); }
+
+.nav-cta {
+  background: var(--accent);
+  color: var(--bg);
+  padding: 10px 24px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+  transition: opacity 0.2s;
+}
+.nav-cta:hover { opacity: 0.85; }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 140px 60px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Grid background */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,176,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,176,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+/* Glow orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+}
+.orb-1 {
+  width: 500px; height: 500px;
+  background: rgba(0,229,176,0.08);
+  top: -100px; right: -100px;
+  animation: float1 8s ease-in-out infinite;
+}
+.orb-2 {
+  width: 400px; height: 400px;
+  background: rgba(0,102,255,0.07);
+  bottom: -100px; left: 10%;
+  animation: float2 10s ease-in-out infinite;
+}
+.orb-3 {
+  width: 300px; height: 300px;
+  background: rgba(139,92,246,0.06);
+  top: 40%; right: 30%;
+  animation: float1 12s ease-in-out infinite reverse;
+}
+
+@keyframes float1 {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-30px) scale(1.05); }
+}
+@keyframes float2 {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(25px) scale(0.95); }
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,229,176,0.08);
+  border: 1px solid rgba(0,229,176,0.2);
+  padding: 8px 16px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 1px;
+  margin-bottom: 32px;
+  width: fit-content;
+  animation: fadeUp 0.6s ease both;
+}
+.hero-tag::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(52px, 8vw, 110px);
+  line-height: 0.95;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+
+.hero h1 .line-accent { color: var(--accent); }
+.hero h1 .line-dim { color: var(--muted); }
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--light);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 48px;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+  padding: 16px 36px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 48px rgba(0,229,176,0.3);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--white);
+  padding: 16px 36px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* STATS BAR */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 80px 60px 0;
+  overflow: hidden;
+  animation: fadeUp 0.6s 0.4s ease both;
+}
+.stat-item {
+  background: var(--card);
+  padding: 28px 32px;
+  transition: background 0.2s;
+}
+.stat-item:hover { background: var(--card2); }
+.stat-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.stat-label {
+  font-size: 13px;
+  color: var(--light);
+  font-weight: 500;
+}
+.stat-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* SECTIONS */
+section {
+  padding: 120px 60px;
+  position: relative;
+}
+
+.section-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-tag::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: var(--accent);
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -1px;
+  margin-bottom: 20px;
+}
+
+.section-desc {
+  font-size: 16px;
+  color: var(--light);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 64px;
+}
+
+/* MUAMMO SECTION */
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.problem-card {
+  background: var(--card);
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+}
+.problem-card:hover { background: var(--card2); }
+.problem-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 3px;
+}
+.problem-card.red::before { background: var(--red); }
+.problem-card.gold::before { background: var(--gold); }
+.problem-card.blue::before { background: var(--accent2); }
+.problem-card.purple::before { background: var(--purple); }
+
+.problem-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 64px;
+  font-weight: 700;
+  opacity: 0.06;
+  position: absolute;
+  top: 20px; right: 32px;
+  line-height: 1;
+}
+.problem-stat {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+.problem-card.red .problem-stat { color: var(--red); }
+.problem-card.gold .problem-stat { color: var(--gold); }
+.problem-card.blue .problem-stat { color: var(--accent2); }
+.problem-card.purple .problem-stat { color: var(--purple); }
+.problem-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.problem-desc {
+  font-size: 14px;
+  color: var(--light);
+  line-height: 1.7;
+}
+.problem-source {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 16px;
+  font-family: 'Space Mono', monospace;
+}
+
+/* PRODUCT */
+.product-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.product-visual {
+  position: sticky;
+  top: 100px;
+}
+
+.device-mockup {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 60px;
+  position: relative;
+  overflow: hidden;
+}
+.device-mockup::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(135deg, rgba(0,229,176,0.15), transparent 50%);
+  border-radius: 24px;
+  pointer-events: none;
+}
+
+/* Device illustration SVG-style */
+.device-ear {
+  background: linear-gradient(135deg, #1a2540, #0f1628);
+  border: 1px solid rgba(0,229,176,0.2);
+  border-radius: 16px;
+  padding: 24px 32px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: transform 0.3s;
+}
+.device-ear:hover { transform: translateX(8px); }
+
+.device-master {
+  background: linear-gradient(135deg, #1a2540, #0f1628);
+  border: 1px solid rgba(0,102,255,0.2);
+  border-radius: 16px;
+  padding: 24px 32px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: transform 0.3s;
+}
+.device-master:hover { transform: translateX(8px); }
+
+.device-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.device-ear .device-icon { background: rgba(0,229,176,0.1); }
+.device-master .device-icon { background: rgba(0,102,255,0.1); }
+
+.device-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.device-ear .device-name { color: var(--accent); }
+.device-master .device-name { color: var(--accent2); }
+.device-spec {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.cable-connector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 32px;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+}
+.cable-line {
+  flex: 1;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--muted) 0, var(--muted) 4px, transparent 4px, transparent 8px);
+}
+
+/* Dongle card */
+.dongle-card {
+  background: linear-gradient(135deg, #1a1535, #0f1628);
+  border: 1px solid rgba(139,92,246,0.2);
+  border-radius: 16px;
+  padding: 24px 32px;
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: transform 0.3s;
+}
+.dongle-card:hover { transform: translateX(8px); }
+.dongle-card .device-name { color: var(--purple); }
+.dongle-card .device-icon { background: rgba(139,92,246,0.1); }
+
+/* Features list */
+.features-list { list-style: none; }
+.feature-item {
+  display: flex;
+  gap: 20px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+}
+.feature-item:last-child { border-bottom: none; }
+.feature-item:hover { padding-left: 8px; }
+
+.feature-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  padding-top: 4px;
+  flex-shrink: 0;
+  width: 28px;
+}
+.feature-content {}
+.feature-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--white);
+}
+.feature-desc {
+  font-size: 14px;
+  color: var(--light);
+  line-height: 1.7;
+}
+.feature-tag {
+  display: inline-block;
+  background: rgba(0,229,176,0.08);
+  border: 1px solid rgba(0,229,176,0.15);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  margin-top: 10px;
+  letter-spacing: 0.5px;
+}
+
+/* BOZOR */
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 64px;
+}
+.market-card {
+  background: var(--card);
+  padding: 48px 40px;
+  text-align: center;
+}
+.market-circle {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+.market-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.market-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--light);
+  margin-bottom: 6px;
+}
+.market-sub {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Comparison table */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.compare-table th {
+  background: var(--card);
+  padding: 18px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--light);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.compare-table th.highlight {
+  background: rgba(0,229,176,0.08);
+  color: var(--accent);
+}
+.compare-table td {
+  padding: 16px 20px;
+  font-size: 13px;
+  color: var(--light);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.compare-table td.highlight {
+  background: rgba(0,229,176,0.04);
+  color: var(--white);
+  font-weight: 600;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+.compare-table tr:hover td.highlight { background: rgba(0,229,176,0.06); }
+.check { color: var(--green); font-size: 16px; }
+.cross { color: var(--red); font-size: 16px; }
+
+/* MOLIYA */
+.finance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 48px;
+}
+.finance-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 24px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.finance-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0,229,176,0.2);
+}
+.finance-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.finance-card.c1::after { background: var(--accent); }
+.finance-card.c2::after { background: var(--accent2); }
+.finance-card.c3::after { background: var(--gold); }
+.finance-card.c4::after { background: var(--purple); }
+.finance-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.finance-card.c1 .finance-val { color: var(--accent); }
+.finance-card.c2 .finance-val { color: var(--accent2); }
+.finance-card.c3 .finance-val { color: var(--gold); }
+.finance-card.c4 .finance-val { color: var(--purple); }
+.finance-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--light);
+  margin-bottom: 6px;
+}
+.finance-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Projection bars */
+.proj-item {
+  display: grid;
+  grid-template-columns: 80px 1fr 100px;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.proj-year {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+.proj-bar-track {
+  height: 8px;
+  background: var(--card);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.proj-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 1s ease;
+}
+.proj-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--white);
+  text-align: right;
+  font-weight: 700;
+}
+
+/* JAMOA */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.team-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px 32px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.team-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,229,176,0.04), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.team-card:hover::before { opacity: 1; }
+.team-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0,229,176,0.15);
+}
+
+.team-avatar {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 20px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+}
+.team-role {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.team-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.team-tasks {
+  list-style: none;
+}
+.team-tasks li {
+  font-size: 13px;
+  color: var(--light);
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.team-tasks li::before {
+  content: '→';
+  color: var(--accent);
+  font-size: 10px;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+.team-tasks li:last-child { border-bottom: none; }
+
+/* GRANT */
+.grant-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+.grant-ask {
+  background: var(--card);
+  border: 1px solid rgba(0,229,176,0.2);
+  border-radius: 20px;
+  padding: 60px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.grant-ask::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+.grant-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 72px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.grant-label {
+  font-size: 16px;
+  color: var(--light);
+  margin-bottom: 32px;
+}
+
+.grant-breakdown { text-align: left; }
+.grant-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.grant-item:last-child { border-bottom: none; }
+.grant-item-label {
+  font-size: 14px;
+  color: var(--light);
+}
+.grant-item-amount {
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.grant-item-pct {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* TIMELINE */
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 64px;
+}
+.tl-item {
+  background: var(--card);
+  padding: 40px 32px;
+  position: relative;
+}
+.tl-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.tl-item:nth-child(1)::before { background: var(--accent); }
+.tl-item:nth-child(2)::before { background: var(--accent2); }
+.tl-item:nth-child(3)::before { background: var(--gold); }
+.tl-item:nth-child(4)::before { background: var(--purple); }
+.tl-period {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+.tl-phase {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.tl-tasks { list-style: none; }
+.tl-tasks li {
+  font-size: 12px;
+  color: var(--light);
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex;
+  gap: 8px;
+  line-height: 1.5;
+}
+.tl-tasks li::before {
+  content: '✓';
+  font-size: 10px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+.tl-item:nth-child(1) .tl-tasks li::before { color: var(--accent); }
+.tl-item:nth-child(2) .tl-tasks li::before { color: var(--accent2); }
+.tl-item:nth-child(3) .tl-tasks li::before { color: var(--gold); }
+.tl-item:nth-child(4) .tl-tasks li::before { color: var(--purple); }
+.tl-tasks li:last-child { border-bottom: none; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 80px 60px 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 60px;
+}
+.footer-brand .nav-logo { font-size: 26px; margin-bottom: 16px; }
+.footer-desc {
+  font-size: 14px;
+  color: var(--light);
+  line-height: 1.7;
+  max-width: 280px;
+}
+.footer-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.footer-links { list-style: none; }
+.footer-links li { margin-bottom: 10px; }
+.footer-links a {
+  font-size: 14px;
+  color: var(--light);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--accent); }
+.footer-contact p {
+  font-size: 14px;
+  color: var(--light);
+  margin-bottom: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.footer-bottom {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  padding-top: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-bottom p { font-size: 12px; color: var(--muted); }
+
+/* SECTION DIVIDER */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0 60px;
+}
+
+/* Scroll animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  .hero { padding: 100px 24px 60px; }
+  .hero h1 { font-size: 48px; }
+  section { padding: 80px 24px; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); margin: 40px 24px 0; }
+  .problem-grid { grid-template-columns: 1fr; }
+  .product-layout { grid-template-columns: 1fr; }
+  .market-grid { grid-template-columns: 1fr; }
+  .finance-grid { grid-template-columns: repeat(2, 1fr); }
+  .team-grid { grid-template-columns: 1fr; }
+  .grant-layout { grid-template-columns: 1fr; }
+  .timeline { grid-template-columns: 1fr; }
+  footer { grid-template-columns: 1fr; gap: 40px; }
+  .divider { margin: 0 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AETHER<span>IS</span></div>
+  <ul class="nav-links">
+    <li><a href="#muammo">Muammo</a></li>
+    <li><a href="#mahsulot">Mahsulot</a></li>
+    <li><a href="#bozor">Bozor</a></li>
+    <li><a href="#moliya">Moliya</a></li>
+    <li><a href="#jamoa">Jamoa</a></li>
+    <li><a href="#grant">Grant</a></li>
+  </ul>
+  <a href="#grant" class="nav-cta">IT Park Ariza</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-tag">O'zbekistonning birinchi AI Wearable · 2025</div>
+
+  <h1>
+    <div>AETHERIS</div>
+    <div class="line-accent">AI Hamroh</div>
+    <div class="line-dim">Ecosystem</div>
+  </h1>
+
+  <p class="hero-sub">
+    Quloqqa taqiladigan Wearable + USB Smart Dongle. Ovozingiz bilan
+    kompyuter, telefon va AI — bir vaqtda boshqarish. O'zbek tilida.
+    2.5 soniyada javob.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#mahsulot" class="btn-primary">Mahsulotni ko'rish →</a>
+    <a href="#grant" class="btn-secondary">Grant ariza</a>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-val">$146</div>
+    <div class="stat-label">Kombinatsiya narxi</div>
+    <div class="stat-sub">Wearable + Smart Dongle</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val">76%</div>
+    <div class="stat-label">Gross margin</div>
+    <div class="stat-sub">Hardware daromad</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val">2.5s</div>
+    <div class="stat-label">AI javob tezligi</div>
+    <div class="stat-sub">Whisper → Claude → TTS</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val">25M+</div>
+    <div class="stat-label">Bozor hajmi</div>
+    <div class="stat-sub">O'zbekiston smartfon foydalanuvchi</div>
+  </div>
+</div>
+
+<div class="divider" style="margin-top: 0;"></div>
+
+<!-- MUAMMO -->
+<section id="muammo">
+  <div class="section-tag">01 / Muammo</div>
+  <h2 class="section-title reveal">Nima uchun<br>AETHERIS kerak?</h2>
+  <p class="section-desc reveal reveal-delay-1">Ilmiy tadqiqotlar va statistik ma'lumotlarga asoslangan 4 ta dolzarb muammo.</p>
+
+  <div class="problem-grid">
+    <div class="problem-card red reveal">
+      <div class="problem-num">01</div>
+      <div class="problem-stat">6.37 soat</div>
+      <div class="problem-title">Telefon qaram bo'ligi</div>
+      <div class="problem-desc">IDC Research 2023: ofis xodimlarining 68% i kuniga 4:37 soat telefoniga qaraydi. Har 12 daqiqada telefon tekshiriladi — bir kunda 80+ marta.</div>
+      <div class="problem-source">Manba: IDC Research 2023 · DataReportal 2024</div>
+    </div>
+    <div class="problem-card gold reveal reveal-delay-1">
+      <div class="problem-num">02</div>
+      <div class="problem-stat">$588 mlrd</div>
+      <div class="problem-title">Ishlab chiqaruvchilik yo'qotish</div>
+      <div class="problem-desc">McKinsey Global Institute: telefon chalg'itishi global iqtisodiyotga yiliga $588 mlrd zarar. Stanford HCI Lab: xodimlar kuniga 400+ marta dastur almashadi — 1 soatlik yo'qotish.</div>
+      <div class="problem-source">Manba: McKinsey 2024 · Stanford HCI Lab 2022</div>
+    </div>
+    <div class="problem-card blue reveal reveal-delay-2">
+      <div class="problem-num">03</div>
+      <div class="problem-stat">0 ta</div>
+      <div class="problem-title">O'zbek tilida AI yo'q</div>
+      <div class="problem-desc">O'zbekistonda 25 million smartfon foydalanuvchisi (Stat.uz 2025). Birorta ham mahalliy AI voice assistant mavjud emas. Bee, Omi, Friend — faqat ingliz tilida ishlaydi.</div>
+      <div class="problem-source">Manba: Stat.uz 2025 · ICTA O'zbekiston 2025</div>
+    </div>
+    <div class="problem-card purple reveal reveal-delay-3">
+      <div class="problem-num">04</div>
+      <div class="problem-stat">$28.4 mlrd</div>
+      <div class="problem-title">Voice computing bozori bo'sh</div>
+      <div class="problem-desc">Gartner 2024: xodimlar o'rtacha 3.2 qurilma orasida almashib ishlaydi. Voice-driven computing bozori 2028 yilga kelib $28.4 mlrdga yetadi (Grand View Research 2024).</div>
+      <div class="problem-source">Manba: Gartner 2024 · Grand View Research 2024</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MAHSULOT -->
+<section id="mahsulot">
+  <div class="section-tag">02 / Mahsulot</div>
+  <div class="product-layout">
+    <div>
+      <h2 class="section-title reveal">AETHERIS<br>Ekotizimi</h2>
+      <p class="section-desc reveal reveal-delay-1">Ikki qurilma — cheksiz imkoniyat. Ovozingiz bilan dunyoni boshqaring.</p>
+
+      <ul class="features-list">
+        <li class="feature-item reveal">
+          <div class="feature-num">01</div>
+          <div class="feature-content">
+            <div class="feature-title">Ovozli AI Hamroh</div>
+            <div class="feature-desc">"Hey Aetheris" deydi — 2.5 soniyada javob. O'zbek, Rus, Ingliz tillarida. Claude API + Whisper STT + ElevenLabs TTS pipeline.</div>
+            <span class="feature-tag">nRF5340 · BLE 5.3 · Whisper</span>
+          </div>
+        </li>
+        <li class="feature-item reveal reveal-delay-1">
+          <div class="feature-num">02</div>
+          <div class="feature-content">
+            <div class="feature-title">Smart Dongle — USB Hamroh</div>
+            <div class="feature-desc">Istalgan kompyuterga ulaning: Windows, macOS, Linux. Haydovchi shart emas. RP2040 + CH9329 USB HID Controller + nRF52840 BLE.</div>
+            <span class="feature-tag">RP2040 · CH9329 · USB HID</span>
+          </div>
+        </li>
+        <li class="feature-item reveal reveal-delay-2">
+          <div class="feature-num">03</div>
+          <div class="feature-content">
+            <div class="feature-title">Microsoft Office AI</div>
+            <div class="feature-desc">Word ga diktovka, Excel formulalar, PowerPoint slayd — ovoz bilan. "A1 ga 500 yoz", "SUMIF formulasi yoz", "yangi slayd qo'sh".</div>
+            <span class="feature-tag">Word · Excel · PowerPoint</span>
+          </div>
+        </li>
+        <li class="feature-item reveal reveal-delay-3">
+          <div class="feature-num">04</div>
+          <div class="feature-content">
+            <div class="feature-title">YouTube & Veb Boshqaruv</div>
+            <div class="feature-desc">YouTube: ovoz bilan qidirish, play/pause, tezlik. Brauzer: link ochish, sahifalar, qidiruv. Fayl tizimi: saqlash, ko'chirish, o'chirish.</div>
+            <span class="feature-tag">YouTube · Browser · Files</span>
+          </div>
+        </li>
+        <li class="feature-item reveal reveal-delay-4">
+          <div class="feature-num">05</div>
+          <div class="feature-content">
+            <div class="feature-title">Kod Yozish Yordamchisi</div>
+            <div class="feature-desc">Dasturchilar uchun: VS Code ovoz bilan diktovka, AI kod generatsiya, GitHub Copilot integratsiya, terminal buyruqlar ovoz bilan.</div>
+            <span class="feature-tag">VS Code · GitHub · Terminal</span>
+          </div>
+        </li>
+        <li class="feature-item reveal">
+          <div class="feature-num">06</div>
+          <div class="feature-content">
+            <div class="feature-title">Sog'liq Nazorati</div>
+            <div class="feature-desc">MAX30101 sensori: yurak urishi (±2 BPM), SpO2 (qon kislorodi) doimiy kuzatuv. AES-256 shifrlash — barcha ma'lumotlar mahalliy qayta ishlanadi.</div>
+            <span class="feature-tag">MAX30101 · SpO2 · AES-256</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="product-visual">
+      <div class="device-mockup reveal">
+        <div style="font-size:11px; color: var(--muted); letter-spacing:2px; margin-bottom:24px; font-family:'Space Mono',monospace;">QURILMALAR TARKIBI</div>
+
+        <div class="device-ear">
+          <div class="device-icon">🦴</div>
+          <div>
+            <div class="device-name">EAR UNIT</div>
+            <div class="device-spec">Bone Conduction · PAM8302<br>ICS-43434 MEMS · Quloqqa taqiladi</div>
+          </div>
+        </div>
+
+        <div class="cable-connector">
+          <div class="cable-line"></div>
+          <span>4-sim kabel</span>
+          <div class="cable-line"></div>
+        </div>
+
+        <div class="device-master">
+          <div class="device-icon">📡</div>
+          <div>
+            <div class="device-name">MASTER UNIT</div>
+            <div class="device-spec">nRF5340 · BLE 5.3 · MAX30101<br>800mAh · Bo'yinga osiladigan</div>
+          </div>
+        </div>
+
+        <div class="dongle-card" style="margin-top:16px;">
+          <div class="device-icon">🔌</div>
+          <div>
+            <div class="device-name">SMART DONGLE</div>
+            <div class="device-spec">RP2040 + CH9329 · USB HID<br>Istalgan kompyuterga · $29</div>
+          </div>
+        </div>
+
+        <div style="margin-top:32px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div style="background:rgba(0,229,176,0.06); border:1px solid rgba(0,229,176,0.12); border-radius:8px; padding:16px;">
+            <div style="font-size:20px; font-family:'Syne',sans-serif; font-weight:800; color:var(--accent);">$199</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Wearable narxi</div>
+          </div>
+          <div style="background:rgba(139,92,246,0.06); border:1px solid rgba(139,92,246,0.12); border-radius:8px; padding:16px;">
+            <div style="font-size:20px; font-family:'Syne',sans-serif; font-weight:800; color:var(--purple);">$29</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Dongle narxi</div>
+          </div>
+          <div style="background:rgba(0,102,255,0.06); border:1px solid rgba(0,102,255,0.12); border-radius:8px; padding:16px; grid-column:1/-1;">
+            <div style="font-size:20px; font-family:'Syne',sans-serif; font-weight:800; color:var(--accent2);">$5.8/oy</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Pro obuna (Wearable + Dongle)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BOZOR -->
+<section id="bozor">
+  <div class="section-tag">03 / Bozor</div>
+  <h2 class="section-title reveal">Bozor Tahlili</h2>
+  <p class="section-desc reveal reveal-delay-1">O'zbekiston va Markaziy Osiyo bozori — ilmiy manbalar asosida.</p>
+
+  <div class="market-grid">
+    <div class="market-card reveal">
+      <div class="market-circle" style="background:rgba(0,102,255,0.1); font-size:28px;">🌍</div>
+      <div class="market-val" style="color:var(--accent2);">$28.4 mlrd</div>
+      <div class="market-label">TAM — Global bozor</div>
+      <div class="market-sub">AI Wearable bozori<br>2028 prognoz<br><span style="color:var(--muted)">Grand View Research 2024</span></div>
+    </div>
+    <div class="market-card reveal reveal-delay-1">
+      <div class="market-circle" style="background:rgba(139,92,246,0.1); font-size:28px;">🗺️</div>
+      <div class="market-val" style="color:var(--purple);">$1.2 mlrd</div>
+      <div class="market-label">SAM — O'rta Osiyo + MDH</div>
+      <div class="market-sub">Maqsadli bozor<br>50M+ aholi<br><span style="color:var(--muted)">IDC Central Asia 2024</span></div>
+    </div>
+    <div class="market-card reveal reveal-delay-2">
+      <div class="market-circle" style="background:rgba(0,229,176,0.1); font-size:28px;">🇺🇿</div>
+      <div class="market-val" style="color:var(--accent);">$47 mln</div>
+      <div class="market-label">SOM — O'zbekiston (3 yil)</div>
+      <div class="market-sub">Birinchi yetkazib olish<br>200,000 foydalanuvchi<br><span style="color:var(--muted)">IT Park ekotizimi</span></div>
+    </div>
+  </div>
+
+  <div class="section-tag reveal" style="margin-bottom:24px;">Raqobat tahlili</div>
+  <table class="compare-table reveal reveal-delay-1">
+    <thead>
+      <tr>
+        <th>Mahsulot</th>
+        <th>Narx</th>
+        <th>AI</th>
+        <th>O'zbek tili</th>
+        <th>Sog'liq</th>
+        <th>USB Dongle</th>
+        <th>Bone Cond.</th>
+        <th class="highlight">Baho</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Bee (Amazon)</td>
+        <td>$50</td>
+        <td><span class="check">✓</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td>★★☆</td>
+      </tr>
+      <tr>
+        <td>Omi (Based HW)</td>
+        <td>$89</td>
+        <td><span class="check">✓</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td>★★☆</td>
+      </tr>
+      <tr>
+        <td>Friend (Schiffmann)</td>
+        <td>$129</td>
+        <td><span class="check">✓</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td>★★☆</td>
+      </tr>
+      <tr>
+        <td class="highlight">AETHERIS</td>
+        <td class="highlight">$146</td>
+        <td class="highlight"><span class="check">✓</span></td>
+        <td class="highlight"><span class="check">✓</span></td>
+        <td class="highlight"><span class="check">✓</span></td>
+        <td class="highlight"><span class="check">✓</span></td>
+        <td class="highlight"><span class="check">✓</span></td>
+        <td class="highlight">★★★</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="divider"></div>
+
+<!-- MOLIYA -->
+<section id="moliya">
+  <div class="section-tag">04 / Moliya</div>
+  <h2 class="section-title reveal">Moliyaviy Model</h2>
+  <p class="section-desc reveal reveal-delay-1">3 yillik prognoz va hisob-kitob.</p>
+
+  <div class="finance-grid">
+    <div class="finance-card c1 reveal">
+      <div class="finance-val">76%</div>
+      <div class="finance-label">Wearable gross margin</div>
+      <div class="finance-sub">COGS ~$28 · Sotish $199</div>
+    </div>
+    <div class="finance-card c2 reveal reveal-delay-1">
+      <div class="finance-val">72%</div>
+      <div class="finance-label">Dongle gross margin</div>
+      <div class="finance-sub">COGS ~$8 · Sotish $29</div>
+    </div>
+    <div class="finance-card c3 reveal reveal-delay-2">
+      <div class="finance-val">$1.73M</div>
+      <div class="finance-label">3-yil jami daromad</div>
+      <div class="finance-sub">Hardware + Obuna + B2B</div>
+    </div>
+    <div class="finance-card c4 reveal reveal-delay-3">
+      <div class="finance-val">$1.28M</div>
+      <div class="finance-label">3-yil sof foyda</div>
+      <div class="finance-sub">Optimistik ssenariy</div>
+    </div>
+  </div>
+
+  <div class="section-tag reveal" style="margin-bottom:24px;">Yillik daromad o'sishi</div>
+  <div class="reveal reveal-delay-1">
+    <div class="proj-item">
+      <div class="proj-year">2025</div>
+      <div class="proj-bar-track"><div class="proj-bar-fill" style="width:5%"></div></div>
+      <div class="proj-val">$79,590</div>
+    </div>
+    <div class="proj-item">
+      <div class="proj-year">2026</div>
+      <div class="proj-bar-track"><div class="proj-bar-fill" style="width:25%"></div></div>
+      <div class="proj-val">$431,700</div>
+    </div>
+    <div class="proj-item">
+      <div class="proj-year">2027</div>
+      <div class="proj-bar-track"><div class="proj-bar-fill" style="width:100%"></div></div>
+      <div class="proj-val">$1,730,300</div>
+    </div>
+  </div>
+
+  <div style="margin-top:48px; display:grid; grid-template-columns:1fr 1fr; gap:16px;" class="reveal">
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:32px;">
+      <div style="font-size:11px; color:var(--muted); letter-spacing:2px; margin-bottom:20px; font-family:'Space Mono',monospace;">OBUNA MODELI</div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid var(--border);">
+          <span style="font-size:14px; color:var(--light);">Basic obuna (Wearable)</span>
+          <span style="font-family:'Space Mono',monospace; color:var(--accent); font-weight:700;">$2.9/oy</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid var(--border);">
+          <span style="font-size:14px; color:var(--light);">Pro obuna (W + Dongle)</span>
+          <span style="font-family:'Space Mono',monospace; color:var(--accent); font-weight:700;">$5.8/oy</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="font-size:14px; color:var(--light);">8,000 obunachi × 12 oy</span>
+          <span style="font-family:'Space Mono',monospace; color:var(--accent); font-weight:700;">$556,800/yil</span>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:32px;">
+      <div style="font-size:11px; color:var(--muted); letter-spacing:2px; margin-bottom:20px; font-family:'Space Mono',monospace;">LTV / CAC TAHLIL</div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid var(--border);">
+          <span style="font-size:14px; color:var(--light);">CAC (jalb xarajati)</span>
+          <span style="font-family:'Space Mono',monospace; color:var(--gold); font-weight:700;">$12</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid var(--border);">
+          <span style="font-size:14px; color:var(--light);">Jami LTV (24 oy)</span>
+          <span style="font-family:'Space Mono',monospace; color:var(--gold); font-weight:700;">$150.3</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="font-size:14px; color:var(--light);">LTV/CAC nisbat</span>
+          <span style="font-family:'Space Mono',monospace; color:var(--green); font-weight:700;">12.5x</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- JAMOA -->
+<section id="jamoa">
+  <div class="section-tag">05 / Jamoa</div>
+  <h2 class="section-title reveal">6 ta Professional</h2>
+  <p class="section-desc reveal reveal-delay-1">Har bir a'zo aniq texnik vazifa va mas'uliyat bilan.</p>
+
+  <div class="team-grid">
+    <div class="team-card reveal">
+      <div class="team-avatar" style="background:rgba(0,229,176,0.1); color:var(--accent);">CEO</div>
+      <div class="team-role">Loyiha boshlig'i</div>
+      <div class="team-name">Muhammadjonov Jasur</div>
+      <ul class="team-tasks">
+        <li>Strategiya va investor munosabatlar</li>
+        <li>IT Park, UzStartups grant arizalari</li>
+        <li>Biznes model va mahsulot yo'nalishi</li>
+        <li>Hamkor va mijozlar muzokarasi</li>
+      </ul>
+    </div>
+    <div class="team-card reveal reveal-delay-1">
+      <div class="team-avatar" style="background:rgba(0,229,176,0.1); color:var(--accent);">DEV</div>
+      <div class="team-role">Dasturchi</div>
+      <div class="team-name">Muhammadjonov Jasur</div>
+      <ul class="team-tasks">
+        <li>Firmware: nRF5340, BLE 5.3, C/C++</li>
+        <li>Mobile: React Native (iOS/Android)</li>
+        <li>Backend: Node.js, Claude API</li>
+        <li>Dongle: RP2040, CH9329 USB HID</li>
+      </ul>
+    </div>
+    <div class="team-card reveal reveal-delay-2">
+      <div class="team-avatar" style="background:rgba(0,102,255,0.1); color:var(--accent2);">ENG1</div>
+      <div class="team-role">Muhandis #1</div>
+      <div class="team-name">Ibodilloyev Azizjon</div>
+      <ul class="team-tasks">
+        <li>RF antenna dizayn, VSWR tahlil</li>
+        <li>PCB termik hisob-kitob</li>
+        <li>Bone conduction akustikasi</li>
+        <li>Qurilma sertifikatsiyasi</li>
+      </ul>
+    </div>
+    <div class="team-card reveal reveal-delay-3">
+      <div class="team-avatar" style="background:rgba(0,102,255,0.1); color:var(--accent2);">ENG2</div>
+      <div class="team-role">Muhandis #2</div>
+      <div class="team-name">Nasriddinov Asadbek</div>
+      <ul class="team-tasks">
+        <li>DSP: band-pass filtrlash (300-3400 Hz)</li>
+        <li>Kalman filter: yurak urishi (±2 BPM)</li>
+        <li>Batareya optimizatsiya modeli</li>
+        <li>Moliyaviy proyeksiya va investor hisob</li>
+      </ul>
+    </div>
+    <div class="team-card reveal reveal-delay-1">
+      <div class="team-avatar" style="background:rgba(139,92,246,0.1); color:var(--purple);">DES</div>
+      <div class="team-role">UI/UX Dizayner</div>
+      <div class="team-name">Umarova Shahnoza</div>
+      <ul class="team-tasks">
+        <li>Mahsulot dizayn va prototiplash</li>
+        <li>Mobil ilova UI/UX (Figma)</li>
+        <li>Brend identity va grafik dizayn</li>
+        <li>Marketing materiallari</li>
+      </ul>
+    </div>
+    <div class="team-card reveal reveal-delay-2">
+      <div class="team-avatar" style="background:rgba(245,158,11,0.1); color:var(--gold);">MKT</div>
+      <div class="team-role">SMM / Marketolog</div>
+      <div class="team-name">Mo'minova Aziza</div>
+      <ul class="team-tasks">
+        <li>Kontent strategiya va kalendar</li>
+        <li>Instagram, Telegram kanal boshqaruv</li>
+        <li>PR va ommaviy munosabatlar</li>
+        <li>Sotish huneli va konversiya</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- YO'L XARITASI -->
+<section>
+  <div class="section-tag">06 / Reja</div>
+  <h2 class="section-title reveal">3 oylik Reja</h2>
+  <p class="section-desc reveal reveal-delay-1">Grant mablag'laridan foydalanish va rivojlanish bosqichlari.</p>
+
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-period">1-HAFTA</div>
+      <div class="tl-phase" style="color:var(--accent);">Buyurtma</div>
+      <ul class="tl-tasks">
+        <li>PCB dizaynini JLCPCB ga yuborish</li>
+        <li>LCSC dan komponentlar: $480 BOM</li>
+        <li>Dongle uchun RP2040 + CH9329 buyurtma</li>
+      </ul>
+    </div>
+    <div class="tl-item reveal reveal-delay-1">
+      <div class="tl-period">1-OY</div>
+      <div class="tl-phase" style="color:var(--accent2);">Prototip</div>
+      <ul class="tl-tasks">
+        <li>Wearable prototip yig'ish va sinov</li>
+        <li>"Hey Aetheris" — birinchi javob</li>
+        <li>Dongle: YouTube + Excel sinov</li>
+        <li>Birinchi video demo</li>
+      </ul>
+    </div>
+    <div class="tl-item reveal reveal-delay-2">
+      <div class="tl-period">2-OY</div>
+      <div class="tl-phase" style="color:var(--gold);">Beta Test</div>
+      <ul class="tl-tasks">
+        <li>20-50 beta user (TATU talabalar)</li>
+        <li>Video demo YouTube ga yuklash</li>
+        <li>IT Park keyingi bosqich ariza</li>
+        <li>Kickstarter pre-order boshlash</li>
+      </ul>
+    </div>
+    <div class="tl-item reveal reveal-delay-3">
+      <div class="tl-period">3-OY</div>
+      <div class="tl-phase" style="color:var(--purple);">Kengayish</div>
+      <ul class="tl-tasks">
+        <li>App Store + Google Play chiqarish</li>
+        <li>UzStartups grant ariza ($25K)</li>
+        <li>100+ foydalanuvchi</li>
+        <li>Seriyali ishlab chiqarish tayyorligi</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- GRANT -->
+<section id="grant" style="background: linear-gradient(180deg, transparent, rgba(0,229,176,0.03));">
+  <div class="section-tag">07 / Grant</div>
+  <h2 class="section-title reveal">IT Park Grant<br>So'rovi</h2>
+  <p class="section-desc reveal reveal-delay-1">IT Park Uzbekistan Inkubator Dasturi — Qaytarilmaydigan grant</p>
+
+  <div class="grant-layout">
+    <div class="grant-ask reveal">
+      <div style="font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:2px; margin-bottom:16px;">GRANT MIQDORI</div>
+      <div class="grant-amount">$2,000</div>
+      <div class="grant-label">Ikki ming AQSh dollari</div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:32px;">
+        <span style="background:rgba(0,229,176,0.1); border:1px solid rgba(0,229,176,0.2); color:var(--accent); padding:6px 14px; border-radius:100px; font-size:12px; font-weight:600;">Qaytarilmaydigan</span>
+        <span style="background:rgba(0,102,255,0.1); border:1px solid rgba(0,102,255,0.2); color:var(--accent2); padding:6px 14px; border-radius:100px; font-size:12px; font-weight:600;">Seed Round</span>
+        <span style="background:rgba(139,92,246,0.1); border:1px solid rgba(139,92,246,0.2); color:var(--purple); padding:6px 14px; border-radius:100px; font-size:12px; font-weight:600;">2025-yil</span>
+      </div>
+      <div style="background:rgba(0,229,176,0.06); border:1px solid rgba(0,229,176,0.12); border-radius:8px; padding:20px; font-size:13px; color:var(--light); line-height:1.7;">
+        Mablag' faqat prototip ishlab chiqarish va texnik rivojlantirish uchun sarflanadi. Har bir xarajat hujjatlashtiriladi va IT Park talablari asosida hisobot beriladi.
+      </div>
+    </div>
+
+    <div class="grant-breakdown reveal reveal-delay-1">
+      <div style="font-size:11px; color:var(--muted); letter-spacing:2px; margin-bottom:24px; font-family:'Space Mono',monospace;">MABLAG' SARFI REJASI</div>
+
+      <div class="grant-item">
+        <div>
+          <div class="grant-item-label">Hardware prototip BOM (2 dona)</div>
+          <div class="grant-item-pct">nRF5340, MAX30101, PAM8302, W25Q64...</div>
+        </div>
+        <div class="grant-item-amount">$600</div>
+      </div>
+      <div class="grant-item">
+        <div>
+          <div class="grant-item-label">USB Dongle prototip (50 dona)</div>
+          <div class="grant-item-pct">RP2040, CH9329, nRF52840 modullar</div>
+        </div>
+        <div class="grant-item-amount">$400</div>
+      </div>
+      <div class="grant-item">
+        <div>
+          <div class="grant-item-label">PCB ishlab chiqarish (JLCPCB)</div>
+          <div class="grant-item-pct">2-layer FR4, HASL, SMD assembly</div>
+        </div>
+        <div class="grant-item-amount">$800</div>
+      </div>
+      <div class="grant-item">
+        <div>
+          <div class="grant-item-label">Test, sertifikatsiya va sinov</div>
+          <div class="grant-item-pct">Oscilloskop, DMM, RF test</div>
+        </div>
+        <div class="grant-item-amount">$100</div>
+      </div>
+      <div class="grant-item">
+        <div>
+          <div class="grant-item-label">Marketing, demo, video tayyorlash</div>
+          <div class="grant-item-pct">YouTube demo, IT Park taqdimot</div>
+        </div>
+        <div class="grant-item-amount">$100</div>
+      </div>
+      <div class="grant-item" style="border-top:1px solid rgba(0,229,176,0.2); margin-top:8px; padding-top:20px;">
+        <div>
+          <div class="grant-item-label" style="color:var(--white); font-weight:700; font-size:16px;">JAMI</div>
+        </div>
+        <div class="grant-item-amount" style="font-size:18px;">$2,000</div>
+      </div>
+
+      <div style="margin-top:32px;">
+        <a href="mailto:muxammadjonovjasur88@gmail.com" class="btn-primary" style="width:100%; justify-content:center; text-align:center; display:flex;">
+          Bog'lanish: +998 93 848 95 55 →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="nav-logo">AETHER<span>IS</span></div>
+    <p class="footer-desc">O'zbekistonning birinchi AI Wearable Companion ekotizimi. Ovozingiz bilan dunyoni boshqaring.</p>
+  </div>
+  <div>
+    <div class="footer-title">Havolalar</div>
+    <ul class="footer-links">
+      <li><a href="#muammo">Muammo</a></li>
+      <li><a href="#mahsulot">Mahsulot</a></li>
+      <li><a href="#bozor">Bozor tahlili</a></li>
+      <li><a href="#moliya">Moliya</a></li>
+      <li><a href="#jamoa">Jamoa</a></li>
+      <li><a href="#grant">Grant ariza</a></li>
+    </ul>
+  </div>
+  <div class="footer-contact">
+    <div class="footer-title">Aloqa</div>
+    <p>📧 muxammadjonovjasur88@gmail.com</p>
+    <p>📞 +998 93 848 95 55</p>
+    <p>📍 Navoiy viloyati, Zarafshon shahri</p>
+    <p>🎓 TATU — Toshkent ATU</p>
+    <p>🏢 IT Park Toshkent (ariza beruvchi)</p>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 AETHERIS Electronics. Barcha huquqlar himoyalangan.</p>
+    <p>IT Park Grant Arizasi · 07.05.2026</p>
+  </div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx - 4 + 'px';
+  cursor.style.top = my - 4 + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx - 16 + 'px';
+  ring.style.top = ry - 16 + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'scale(2.5)';
+    ring.style.transform = 'scale(1.5)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'scale(1)';
+    ring.style.transform = 'scale(1)';
+  });
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Animate bars on scroll
+const barObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.proj-bar-fill').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0';
+        setTimeout(() => bar.style.width = w, 100);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.proj-item').forEach(el => barObserver.observe(el));
+</script>
+</body>
+</html>
